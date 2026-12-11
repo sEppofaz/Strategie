@@ -1,4 +1,4 @@
-const CACHE = 'strategie-v1'; // bei Änderungen an Icons, Manifest oder dieser Datei hochzählen
+const CACHE = 'strategie-v2'; // bei Änderungen an Icons, Manifest oder dieser Datei hochzählen
 
 const SHELL = ['./', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 

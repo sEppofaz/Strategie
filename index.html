@@ -91,6 +91,32 @@ label.feld:first-child { margin-top: 0; }
 .balken { height: 8px; border-radius: 4px; background: var(--bg3); overflow: hidden; }
 .balken div { height: 100%; background: var(--accent); }
 
+.exprow { display: flex; flex-wrap: wrap; margin: 8px -3px 0; }
+.exprow .btn { margin: 3px; }
+.exprow .mehr { display: none; }
+.exprow.offen .mehr { display: inline-flex; }
+.exprow.offen .auf { display: none; }
+.exprow .auf svg { margin: 0 0 0 4px; }
+.exprow .zu svg { margin: 0 4px 0 0; }
+.exp-meldung { min-height: 1.4em; margin-bottom: 0; }
+.exp-meldung.fehler { color: var(--red); }
+
+#druck { display: none; }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body > *:not(#druck) { display: none !important; }
+  body { background: #fff; }
+  #druck { display: block; color: #000; background: #fff; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 11pt; line-height: 1.4; }
+  #druck h1 { font-size: 20pt; color: #1b3350; margin: 0 0 10pt; }
+  #druck h2 { font-size: 15pt; color: #1f5673; margin: 16pt 0 6pt; break-after: avoid; }
+  #druck h3 { font-size: 12pt; margin: 10pt 0 2pt; break-after: avoid; }
+  #druck p { margin: 0 0 6pt; white-space: pre-wrap; }
+  #druck p.fuss { margin-top: 18pt; font-size: 9pt; color: #6b6b70; }
+  #druck table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 4pt 0 8pt; }
+  #druck th, #druck td { border: 1px solid #bfbfbf; padding: 3pt 5pt; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  #druck th { background: #e3ecf4; }
+  #druck tr { break-inside: avoid; }
+}
 .suche { position: relative; margin-bottom: 12px; }
 .suche input { padding-right: 38px; }
 .suche input::-webkit-search-cancel-button { -webkit-appearance: none; }
@@ -161,8 +187,8 @@ dd { margin: 2px 0 0; }
         <button role="radio" data-act="theme" data-id="auto">Automatisch</button>
         <button role="radio" data-act="theme" data-id="dark">Dunkel</button>
       </div>
-      <p>Was du in die Vorlagen schreibst, bleibt auf diesem Gerät. Nichts davon wird übertragen. Löschst du die Browserdaten, sind die Eingaben weg.</p>
-      <p class="neben" style="text-align:center">Version 1.0 · 11.12.2026 · a sEpp-App</p>
+      <p>Was du in die Vorlagen schreibst, bleibt auf diesem Gerät. Nichts davon wird übertragen. Du kannst es als Word, PDF, Excel und mehr exportieren. Löschst du die Browserdaten, sind die Eingaben weg.</p>
+      <p class="neben" style="text-align:center">Version 1.1 · 11.12.2026 · a sEpp-App</p>
     </div>
   </div>
 </div>
@@ -448,7 +474,7 @@ function seiteSwot() {
     `<label class="feld" for="swot-${k}">${name}<span class="hilfe">${hilfe}</span></label><textarea id="swot-${k}" data-swot="${k}">${esc(swot[k] || '')}</textarea>`).join('');
   return zurueckKnopf('Alle Vorlagen') + '<h3 class="seite">SWOT und TOWS</h3><p class="unter">Wird beim Tippen gespeichert</p>' +
     karte('1. Lage erfassen', `<label class="feld" for="swot-thema">Worum geht es?</label><input type="text" id="swot-thema" data-swot="thema" value="${esc(swot.thema || '')}">` + felder(SWOT_FELDER)) +
-    karte('2. Handlungen ableiten', felder(TOWS_FELDER), 'gold') +
+    karte('2. Handlungen ableiten', felder(TOWS_FELDER), 'gold') + exportKarte('swot') +
     `<button class="btn" data-act="reset-swot">${icon('zurueck', 16)}Zurücksetzen</button>`;
 }
 
@@ -473,19 +499,23 @@ function seiteNwa() {
     karte('Deine Frage', `<input type="text" id="nwa-frage" value="${esc(nwa.frage)}" placeholder="z. B. Welche Software nehmen wir?" aria-label="Deine Frage">`) +
     karte('1. Kriterien und Gewicht', `<p class="neben">Gewicht 1 = wenig wichtig, 5 = sehr wichtig</p>${kriterien}<button class="btn" data-act="neu-kriterium">${icon('plus', 16)}Kriterium</button>`) +
     karte('2. Optionen bewerten', `<p class="neben">1 Punkt = schlecht, 10 Punkte = sehr gut</p>${optionen}<p><button class="btn" data-act="neu-option">${icon('plus', 16)}Option</button></p>`) +
-    karte('3. Ergebnis', '<div id="ergebnis" aria-live="polite"></div>', 'gold') +
+    karte('3. Ergebnis', '<div id="ergebnis" aria-live="polite"></div>', 'gold') + exportKarte('nwa') +
     `<button class="btn" data-act="reset-nwa">${icon('zurueck', 16)}Zurücksetzen</button>`;
 }
 
-function ergebnis() {
-  const el = document.getElementById('ergebnis');
-  if (!el) return;
+function nwaRang() {
   const summe = nwa.kriterien.reduce((n, k) => n + Number(k.gewicht), 0);
   const fertig = nwa.optionen
     .map((o, i) => ({ name: o.name.trim() || `Option ${i + 1}`, voll: summe > 0 && nwa.kriterien.every(k => Number(o.werte[k.id]) > 0),
       wert: nwa.kriterien.reduce((n, k) => n + Number(k.gewicht) * Number(o.werte[k.id] || 0), 0) / (summe || 1) }))
     .filter(o => o.voll).sort((a, b) => b.wert - a.wert);
-  const offen = nwa.optionen.length - fertig.length;
+  return { fertig, offen: nwa.optionen.length - fertig.length };
+}
+
+function ergebnis() {
+  const el = document.getElementById('ergebnis');
+  if (!el) return;
+  const { fertig, offen } = nwaRang();
   el.innerHTML = (fertig.length ? fertig.map((o, i) => `<div class="rang"><b>${i + 1}. ${esc(o.name)}</b><span>${o.wert.toFixed(1).replace('.', ',')} von 10</span></div><div class="balken"><div style="width:${o.wert * 10}%"></div></div>`).join('')
     : '<p>Vergib für eine Option alle Punkte, dann erscheint hier die Rangfolge.</p>') +
     (fertig.length && offen ? `<p class="neben">Noch nicht vollständig bewertet: ${offen}</p>` : '');
@@ -562,6 +592,331 @@ window.addEventListener('popstate', e => {
   }
 });
 
+/* ---------- Export der Vorlagen (Word, PDF, Excel, LibreOffice, Markdown) ----------
+   Alles im Browser, ohne Bibliothek. Ablauf: Vorlage -> neutrales Dokument (Blöcke + Tabelle) -> ein Schreiber je Format. */
+const FORMATE = {
+  docx: { name: 'Word', ext: 'docx', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' },
+  pdf: { name: 'PDF' },
+  xlsx: { name: 'Excel', ext: 'xlsx', mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
+  odt: { name: 'LibreOffice Text', ext: 'odt', mime: 'application/vnd.oasis.opendocument.text' },
+  ods: { name: 'LibreOffice Tabelle', ext: 'ods', mime: 'application/vnd.oasis.opendocument.spreadsheet' },
+  md: { name: 'Markdown', ext: 'md', mime: 'text/markdown' }
+};
+// Je Vorlage: die zwei sichtbaren Formate zuerst, der Rest hinter „Weitere Formate“
+const EXPORT_FORMATE = { swot: ['docx', 'pdf', 'xlsx', 'odt', 'ods', 'md'], nwa: ['xlsx', 'pdf', 'docx', 'odt', 'ods', 'md'] };
+
+const zweistellig = n => String(n).padStart(2, '0');
+const heuteIso = () => { const d = new Date(); return `${d.getFullYear()}-${zweistellig(d.getMonth() + 1)}-${zweistellig(d.getDate())}`; };
+const heuteDe = () => new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const leerText = s => String(s || '').trim() || '–';
+const zahlDe = n => n.toFixed(1).replace('.', ',');
+const spalte = i => { let s = ''; for (i += 1; i > 0; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(65 + (i - 1) % 26) + s; return s; };
+// Steuerzeichen raus, dann für XML maskieren
+const X = s => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const dateiTeil = s => String(s || '').replace(/[\\/:*?"<>|&\u0000-\u001f]/g, '').trim().replace(/\s+/g, '_').slice(0, 40);
+
+/* ----- Dokument aus der Vorlage ----- */
+function dokSwot() {
+  const thema = String(swot.thema || '').trim();
+  const b = [{ t: 'h1', x: 'SWOT und TOWS' }, { t: 'p', x: 'Thema: ' + leerText(thema) }, { t: 'h2', x: '1. Lage erfassen' }];
+  SWOT_FELDER.forEach(([k, n]) => b.push({ t: 'h3', x: n }, { t: 'p', x: leerText(swot[k]) }));
+  b.push({ t: 'h2', x: '2. Handlungen ableiten' });
+  TOWS_FELDER.forEach(([k, n]) => b.push({ t: 'h3', x: n }, { t: 'p', x: leerText(swot[k]) }));
+  b.push({ t: 'fuss', x: 'Erstellt mit der App Strategie am ' + heuteDe() });
+  const z = [[{ v: 'Teil', s: 'kopf' }, { v: 'Feld', s: 'kopf' }, { v: 'Inhalt', s: 'kopf' }], [{ v: 'Lage' }, { v: 'Thema' }, { v: thema }]];
+  SWOT_FELDER.forEach(([k, n]) => z.push([{ v: 'Lage' }, { v: n }, { v: String(swot[k] || '').trim() }]));
+  TOWS_FELDER.forEach(([k, n]) => z.push([{ v: 'Handlung' }, { v: n }, { v: String(swot[k] || '').trim() }]));
+  return { datei: 'SWOT' + (thema ? '_' + dateiTeil(thema) : ''), titel: 'SWOT und TOWS', bloecke: b,
+    tabelle: { name: 'SWOT und TOWS', breiten: [12, 22, 80], zeilen: z } };
+}
+
+function dokNwa() {
+  const frage = String(nwa.frage || '').trim();
+  const kn = nwa.kriterien.map((k, i) => kName(k, i));
+  const on = nwa.optionen.map((o, i) => o.name.trim() || `Option ${i + 1}`);
+  const n = kn.length;
+  const { fertig, offen } = nwaRang();
+  const punkte = (o, k) => Number(o.werte[k.id]) > 0 ? Number(o.werte[k.id]) : 0;
+  const b = [{ t: 'h1', x: 'Nutzwertanalyse' }, { t: 'p', x: 'Frage: ' + leerText(frage) },
+    { t: 'h2', x: '1. Kriterien und Gewicht' }, { t: 'p', x: 'Gewicht 1 = wenig wichtig, 5 = sehr wichtig' },
+    { t: 'tab', kopf: ['Kriterium', 'Gewicht'], zeilen: nwa.kriterien.map((k, i) => [kn[i], String(k.gewicht)]), w: [4, 1] },
+    { t: 'h2', x: '2. Optionen bewerten' }, { t: 'p', x: 'Punkte: 1 = schlecht, 10 = sehr gut' },
+    { t: 'tab', kopf: ['Option', ...kn], zeilen: nwa.optionen.map((o, i) => [on[i], ...nwa.kriterien.map(k => punkte(o, k) ? String(punkte(o, k)) : '–')]), w: [2, ...kn.map(() => 1)] },
+    { t: 'h2', x: '3. Ergebnis' }];
+  if (fertig.length) {
+    b.push({ t: 'tab', kopf: ['Rang', 'Option', 'Nutzwert (von 10)'], zeilen: fertig.map((o, i) => [`${i + 1}.`, o.name, zahlDe(o.wert)]), w: [1, 4, 2] });
+    if (offen) b.push({ t: 'p', x: `Noch nicht vollständig bewertet: ${offen}` });
+  } else b.push({ t: 'p', x: 'Noch keine Option vollständig bewertet.' });
+  b.push({ t: 'fuss', x: 'Erstellt mit der App Strategie am ' + heuteDe() });
+
+  // Tabelle mit lebenden Formeln (Kriterien als Spalten B..), damit das Ergebnis beim Weiterbearbeiten mitrechnet
+  const letzte = spalte(n), gew = `$B$5:$${letzte}$5`;
+  const z = [[{ v: 'Nutzwertanalyse', s: 'titel' }], [{ v: 'Frage: ' + frage, s: 'frei' }], [],
+    [{ v: 'Kriterium', s: 'kopf' }, ...kn.map(x => ({ v: x, s: 'kopf' })), { v: 'Nutzwert (von 10)', s: 'kopf' }],
+    [{ v: 'Gewicht (1 bis 5)', s: 'kopf' }, ...nwa.kriterien.map(k => ({ v: Number(k.gewicht), s: 'zahl' })), { v: '' }]];
+  const summe = nwa.kriterien.reduce((s, k) => s + Number(k.gewicht), 0);
+  nwa.optionen.forEach((o, i) => {
+    const r = i + 6, rng = `B${r}:${letzte}${r}`;
+    const voll = nwa.kriterien.every(k => punkte(o, k) > 0);
+    const wert = voll ? nwa.kriterien.reduce((s, k) => s + Number(k.gewicht) * punkte(o, k), 0) / summe : '';
+    z.push([{ v: on[i] }, ...nwa.kriterien.map(k => punkte(o, k) ? { v: punkte(o, k), s: 'zahl' } : { v: '', s: 'zahl' }),
+      { v: wert, s: 'dez', f: `IF(COUNT(${rng})=${n},SUMPRODUCT(${gew},${rng})/SUM(${gew}),"")`,
+        fo: `of:=IF(COUNT([.B${r}:.${letzte}${r}])=${n};SUMPRODUCT([.$B$5:.$${letzte}$5];[.B${r}:.${letzte}${r}])/SUM([.$B$5:.$${letzte}$5]);"")` }]);
+  });
+  return { datei: 'Nutzwertanalyse' + (frage ? '_' + dateiTeil(frage) : ''), titel: 'Nutzwertanalyse', bloecke: b,
+    tabelle: { name: 'Nutzwertanalyse', breiten: [26, ...kn.map(() => 16), 18], zeilen: z } };
+}
+
+/* ----- ZIP ohne Kompression (reicht für Office-Dateien, die Dateien sind winzig) ----- */
+const CRC_TABELLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+  return t;
+})();
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABELLE[(c ^ bytes[i]) & 255] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function zip(dateien, mime) {
+  const enc = new TextEncoder(), d = new Date(), teile = [], zentral = [];
+  const zeit = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const datum = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  let pos = 0;
+  dateien.forEach(([name, text]) => {
+    const n = enc.encode(name), data = enc.encode(text), crc = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+    lh.setUint16(10, zeit, true); lh.setUint16(12, datum, true); lh.setUint32(14, crc, true);
+    lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, n.length, true);
+    teile.push(new Uint8Array(lh.buffer), n, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint16(12, zeit, true); ch.setUint16(14, datum, true); ch.setUint32(16, crc, true);
+    ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, n.length, true);
+    ch.setUint32(42, pos, true);
+    zentral.push(new Uint8Array(ch.buffer), n);
+    pos += 30 + n.length + data.length;
+  });
+  const groesse = zentral.reduce((s, x) => s + x.length, 0);
+  const ende = new DataView(new ArrayBuffer(22));
+  ende.setUint32(0, 0x06054b50, true); ende.setUint16(8, dateien.length, true); ende.setUint16(10, dateien.length, true);
+  ende.setUint32(12, groesse, true); ende.setUint32(16, pos, true);
+  return new Blob([...teile, ...zentral, new Uint8Array(ende.buffer)], { type: mime });
+}
+const XML_KOPF = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+
+/* ----- Word (.docx) ----- */
+function schreibeDocx(dok) {
+  const lauf = (text, fett) => String(text).split(/\r?\n/)
+    .map(z => `<w:r>${fett ? '<w:rPr><w:b/></w:rPr>' : ''}<w:t xml:space="preserve">${X(z)}</w:t></w:r>`).join('<w:r><w:br/></w:r>');
+  const absatz = (text, stil, fett) => `<w:p>${stil ? `<w:pPr><w:pStyle w:val="${stil}"/></w:pPr>` : ''}${lauf(text, fett)}</w:p>`;
+  const tabelle = b => {
+    const w = b.w || b.kopf.map(() => 1), gesamt = w.reduce((s, x) => s + x, 0);
+    const breiten = w.map(x => Math.floor(9638 * x / gesamt));
+    const zelle = (text, i, kopf) => `<w:tc><w:tcPr><w:tcW w:w="${breiten[i]}" w:type="dxa"/>${kopf ? '<w:shd w:val="clear" w:color="auto" w:fill="E3ECF4"/>' : ''}</w:tcPr>${absatz(text, 'Zelle', kopf)}</w:tc>`;
+    const rand = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(s => `<w:${s} w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/>`).join('');
+    return `<w:tbl><w:tblPr><w:tblW w:w="9638" w:type="dxa"/><w:tblBorders>${rand}</w:tblBorders><w:tblLayout w:type="fixed"/>` +
+      '<w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr>' +
+      `<w:tblGrid>${breiten.map(x => `<w:gridCol w:w="${x}"/>`).join('')}</w:tblGrid>` +
+      `<w:tr><w:trPr><w:tblHeader/></w:trPr>${b.kopf.map((t, i) => zelle(t, i, true)).join('')}</w:tr>` +
+      b.zeilen.map(r => `<w:tr><w:trPr><w:cantSplit/></w:trPr>${r.map((t, i) => zelle(t, i, false)).join('')}</w:tr>`).join('') + '</w:tbl>';
+  };
+  const stile = { h1: 'Heading1', h2: 'Heading2', h3: 'Heading3', p: null, fuss: 'Fuss' };
+  const koerper = dok.bloecke.map(b => b.t === 'tab' ? tabelle(b) + '<w:p/>' : absatz(b.x, stile[b.t])).join('');
+  const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  const stil = (id, name, ppr, rpr, basis) => `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/>${basis ? `<w:basedOn w:val="${basis}"/>` : ''}<w:qFormat/><w:pPr>${ppr}</w:pPr><w:rPr>${rpr}</w:rPr></w:style>`;
+  const styles = XML_KOPF + `<w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:lang w:val="de-DE"/></w:rPr></w:rPrDefault>` +
+    '<w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
+    '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>' +
+    stil('Heading1', 'heading 1', '<w:keepNext/><w:spacing w:before="0" w:after="200"/><w:outlineLvl w:val="0"/>', '<w:b/><w:color w:val="1B3350"/><w:sz w:val="40"/>', 'Normal') +
+    stil('Heading2', 'heading 2', '<w:keepNext/><w:spacing w:before="320" w:after="120"/><w:outlineLvl w:val="1"/>', '<w:b/><w:color w:val="1F5673"/><w:sz w:val="30"/>', 'Normal') +
+    stil('Heading3', 'heading 3', '<w:keepNext/><w:spacing w:before="200" w:after="40"/><w:outlineLvl w:val="2"/>', '<w:b/><w:sz w:val="24"/>', 'Normal') +
+    stil('Zelle', 'Tabellenzelle', '<w:spacing w:after="0"/>', '', 'Normal') +
+    stil('Fuss', 'Fusszeile Text', '<w:spacing w:before="360"/>', '<w:color w:val="6B6B70"/><w:sz w:val="18"/>', 'Normal') + '</w:styles>';
+  const doc = XML_KOPF + `<w:document ${NS}><w:body>${koerper}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  return zip([
+    ['[Content_Types].xml', XML_KOPF + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'],
+    ['_rels/.rels', XML_KOPF + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+    ['word/_rels/document.xml.rels', XML_KOPF + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ['word/document.xml', doc],
+    ['word/styles.xml', styles]
+  ], FORMATE.docx.mime);
+}
+
+/* ----- Excel (.xlsx) ----- */
+function schreibeXlsx(dok) {
+  const t = dok.tabelle, STIL = { frei: 0, kopf: 1, titel: 2, zahl: 3, n: 4, dez: 5 };
+  const zeilen = t.zeilen.map((zeile, ri) => {
+    const r = ri + 1;
+    const zellen = zeile.map((c, ci) => {
+      const ref = spalte(ci) + r, s = STIL[c.s || 'n'];
+      if (c.f) return typeof c.v === 'number'
+        ? `<c r="${ref}" s="${s}"><f>${X(c.f)}</f><v>${c.v}</v></c>`
+        : `<c r="${ref}" s="${s}" t="str"><f>${X(c.f)}</f><v></v></c>`;
+      if (typeof c.v === 'number') return `<c r="${ref}" s="${s}"><v>${c.v}</v></c>`;
+      if (c.v === '' || c.v == null) return `<c r="${ref}" s="${s}"/>`;
+      return `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${X(c.v)}</t></is></c>`;
+    }).join('');
+    return zellen ? `<row r="${r}">${zellen}</row>` : `<row r="${r}"/>`;
+  }).join('');
+  const NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
+  const sheet = XML_KOPF + `<worksheet ${NS}><sheetFormatPr defaultRowHeight="15"/><cols>${t.breiten.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${zeilen}</sheetData><pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape"/></worksheet>`;
+  const rand = '<border><left style="thin"><color rgb="FFBFBFBF"/></left><right style="thin"><color rgb="FFBFBFBF"/></right><top style="thin"><color rgb="FFBFBFBF"/></top><bottom style="thin"><color rgb="FFBFBFBF"/></bottom><diagonal/></border>';
+  const styles = XML_KOPF + `<styleSheet ${NS}><numFmts count="1"><numFmt numFmtId="164" formatCode="0.0"/></numFmts>` +
+    '<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><color rgb="FF1B3350"/><name val="Calibri"/></font></fonts>' +
+    '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE3ECF4"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+    `<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>${rand}</borders>` +
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+    '<cellXfs count="6">' +
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top"/></xf>' +
+    '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>' +
+    '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>' +
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>' +
+    '<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>' +
+    '</cellXfs></styleSheet>';
+  const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  return zip([
+    ['[Content_Types].xml', XML_KOPF + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+    ['_rels/.rels', XML_KOPF + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', XML_KOPF + `<workbook ${NS} xmlns:r="${REL}"><sheets><sheet name="${X(t.name)}" sheetId="1" r:id="rId1"/></sheets><calcPr fullCalcOnLoad="1"/></workbook>`],
+    ['xl/_rels/workbook.xml.rels', XML_KOPF + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${REL}/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', styles],
+    ['xl/worksheets/sheet1.xml', sheet]
+  ], FORMATE.xlsx.mime);
+}
+
+/* ----- LibreOffice (.odt / .ods) ----- */
+const ODF_NS = 'xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:of="urn:oasis:names:tc:opendocument:xmlns:of:1.2"';
+const ODF_RAND = 'fo:border="0.5pt solid #bfbfbf" fo:padding="0.08cm"';
+function odfPaket(mime, inhalt) {
+  return zip([
+    ['mimetype', mime],
+    ['META-INF/manifest.xml', XML_KOPF + `<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2"><manifest:file-entry manifest:full-path="/" manifest:version="1.2" manifest:media-type="${mime}"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/></manifest:manifest>`],
+    ['content.xml', inhalt]
+  ], mime);
+}
+const odfText = s => String(s).split(/\r?\n/).map(z => X(z)).join('<text:line-break/>');
+
+function schreibeOdt(dok) {
+  const absatzStil = (name, fett, groesse, farbe) => `<style:style style:name="${name}" style:family="paragraph"><style:paragraph-properties fo:margin-top="${name === 'H1' ? 0 : name === 'H2' ? '0.5cm' : name === 'H3' ? '0.3cm' : 0}" fo:margin-bottom="0.15cm"${fett ? ' fo:keep-with-next="always"' : ''}/><style:text-properties fo:font-family="Calibri"${fett ? ' fo:font-weight="bold"' : ''} fo:font-size="${groesse}"${farbe ? ` fo:color="${farbe}"` : ''}/></style:style>`;
+  const stile = '<office:automatic-styles>' + absatzStil('H1', 1, '20pt', '#1b3350') + absatzStil('H2', 1, '15pt', '#1f5673') + absatzStil('H3', 1, '12pt') +
+    absatzStil('P', 0, '11pt') + absatzStil('Fuss', 0, '9pt', '#6b6b70') +
+    `<style:style style:name="Tab" style:family="table"><style:table-properties style:width="17cm" table:align="left"/></style:style>` +
+    `<style:style style:name="Zk" style:family="table-cell"><style:table-cell-properties fo:background-color="#e3ecf4" ${ODF_RAND}/></style:style>` +
+    `<style:style style:name="Zn" style:family="table-cell"><style:table-cell-properties ${ODF_RAND}/></style:style>` +
+    '<style:style style:name="Fett" style:family="paragraph"><style:text-properties fo:font-weight="bold"/></style:style>';
+  let sp = 0, koerper = '';
+  const spStile = [];
+  dok.bloecke.forEach(b => {
+    if (b.t === 'tab') {
+      const w = b.w || b.kopf.map(() => 1), g = w.reduce((s, x) => s + x, 0);
+      const namen = w.map(x => { const nm = 'Sp' + (sp++); spStile.push(`<style:style style:name="${nm}" style:family="table-column"><style:table-column-properties style:column-width="${(17 * x / g).toFixed(2)}cm"/></style:style>`); return nm; });
+      const zelle = (t, k) => `<table:table-cell table:style-name="${k ? 'Zk' : 'Zn'}" office:value-type="string"><text:p${k ? ' text:style-name="Fett"' : ''}>${odfText(t)}</text:p></table:table-cell>`;
+      koerper += `<table:table table:name="Tab${sp}" table:style-name="Tab">${namen.map(nm => `<table:table-column table:style-name="${nm}"/>`).join('')}` +
+        `<table:table-header-rows><table:table-row>${b.kopf.map(t => zelle(t, 1)).join('')}</table:table-row></table:table-header-rows>` +
+        b.zeilen.map(r => `<table:table-row>${r.map(t => zelle(t, 0)).join('')}</table:table-row>`).join('') + '</table:table><text:p text:style-name="P"/>';
+    } else if (b.t === 'p') koerper += `<text:p text:style-name="P">${odfText(b.x)}</text:p>`;
+    else if (b.t === 'fuss') koerper += `<text:p text:style-name="Fuss">${odfText(b.x)}</text:p>`;
+    else { const nr = b.t.slice(1); koerper += `<text:h text:style-name="H${nr}" text:outline-level="${nr}">${odfText(b.x)}</text:h>`; }
+  });
+  return odfPaket(FORMATE.odt.mime, XML_KOPF + `<office:document-content ${ODF_NS} office:version="1.2">${stile}${spStile.join('')}</office:automatic-styles><office:body><office:text>${koerper}</office:text></office:body></office:document-content>`);
+}
+
+function schreibeOds(dok) {
+  const t = dok.tabelle, STIL = { frei: 'Zf', kopf: 'Zk', titel: 'Zt', zahl: 'Zz', n: 'Zn', dez: 'Zz' };
+  const stile = '<office:automatic-styles>' +
+    t.breiten.map((w, i) => `<style:style style:name="co${i}" style:family="table-column"><style:table-column-properties style:column-width="${(w * 0.19).toFixed(2)}cm"/></style:style>`).join('') +
+    `<style:style style:name="Zn" style:family="table-cell"><style:table-cell-properties fo:wrap-option="wrap" style:vertical-align="top" ${ODF_RAND}/></style:style>` +
+    `<style:style style:name="Zk" style:family="table-cell"><style:table-cell-properties fo:wrap-option="wrap" style:vertical-align="top" fo:background-color="#e3ecf4" ${ODF_RAND}/><style:text-properties fo:font-weight="bold"/></style:style>` +
+    `<style:style style:name="Zz" style:family="table-cell"><style:table-cell-properties style:vertical-align="top" ${ODF_RAND}/><style:paragraph-properties fo:text-align="center"/></style:style>` +
+    '<style:style style:name="Zt" style:family="table-cell"><style:text-properties fo:font-weight="bold" fo:font-size="14pt" fo:color="#1b3350"/></style:style>' +
+    '<style:style style:name="Zf" style:family="table-cell"/></office:automatic-styles>';
+  const zeilen = t.zeilen.map(zeile => {
+    if (!zeile.length) return '<table:table-row><table:table-cell/></table:table-row>';
+    return '<table:table-row>' + zeile.map(c => {
+      const s = `table:style-name="${STIL[c.s || 'n']}"`;
+      if (c.f) return typeof c.v === 'number'
+        ? `<table:table-cell ${s} table:formula="${X(c.fo)}" office:value-type="float" office:value="${c.v}"><text:p>${zahlDe(c.v)}</text:p></table:table-cell>`
+        : `<table:table-cell ${s} table:formula="${X(c.fo)}" office:value-type="string" office:string-value=""><text:p/></table:table-cell>`;
+      if (typeof c.v === 'number') return `<table:table-cell ${s} office:value-type="float" office:value="${c.v}"><text:p>${c.v}</text:p></table:table-cell>`;
+      if (c.v === '' || c.v == null) return `<table:table-cell ${s}/>`;
+      return `<table:table-cell ${s} office:value-type="string"><text:p>${odfText(c.v)}</text:p></table:table-cell>`;
+    }).join('') + '</table:table-row>';
+  }).join('');
+  return odfPaket(FORMATE.ods.mime, XML_KOPF + `<office:document-content ${ODF_NS} office:version="1.2">${stile}<office:body><office:spreadsheet><table:table table:name="${X(t.name)}">${t.breiten.map((w, i) => `<table:table-column table:style-name="co${i}"/>`).join('')}${zeilen}</table:table></office:spreadsheet></office:body></office:document-content>`);
+}
+
+/* ----- Markdown (.md) ----- */
+function schreibeMd(dok) {
+  const zl = s => String(s).replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>');
+  const teile = dok.bloecke.map(b => {
+    if (b.t === 'h1') return '# ' + b.x;
+    if (b.t === 'h2') return '## ' + b.x;
+    if (b.t === 'h3') return '### ' + b.x;
+    if (b.t === 'fuss') return '*' + b.x + '*';
+    if (b.t === 'tab') return `| ${b.kopf.map(zl).join(' | ')} |\n| ${b.kopf.map(() => '---').join(' | ')} |\n` + b.zeilen.map(r => `| ${r.map(zl).join(' | ')} |`).join('\n');
+    return b.x;
+  });
+  return new Blob([teile.join('\n\n') + '\n'], { type: 'text/markdown;charset=utf-8' });
+}
+
+/* ----- PDF: eigene Druckansicht, der Browser speichert sie als PDF ----- */
+function druckePdf(dok) {
+  let el = document.getElementById('druck');
+  if (!el) { el = document.createElement('div'); el.id = 'druck'; document.body.appendChild(el); }
+  const tags = { h1: 'h1', h2: 'h2', h3: 'h3', p: 'p', fuss: 'p' };
+  el.innerHTML = dok.bloecke.map(b => {
+    if (b.t === 'tab') {
+      const w = b.w || b.kopf.map(() => 1), g = w.reduce((s, x) => s + x, 0);
+      return `<table><colgroup>${w.map(x => `<col style="width:${(100 * x / g).toFixed(1)}%">`).join('')}</colgroup><thead><tr>${b.kopf.map(t => `<th>${esc(t)}</th>`).join('')}</tr></thead><tbody>${b.zeilen.map(r => `<tr>${r.map(t => `<td>${esc(t)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    }
+    return `<${tags[b.t]}${b.t === 'fuss' ? ' class="fuss"' : ''}>${esc(b.x)}</${tags[b.t]}>`;
+  }).join('');
+  const alt = document.title;
+  document.title = dok.dateiname;   // wird vom Browser als Vorschlag für den PDF-Namen genutzt
+  window.print();
+  setTimeout(() => { document.title = alt; }, 1500);
+}
+
+/* ----- Ausliefern ----- */
+async function liefere(blob, name, mime) {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios && navigator.canShare && window.File) {
+    const datei = new File([blob], name, { type: mime });
+    if (navigator.canShare({ files: [datei] })) {
+      try { await navigator.share({ files: [datei], title: name }); return; }
+      catch (e) { if (e.name === 'AbortError') return; }   // sonst: normaler Download
+    }
+  }
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; a.style.display = 'none';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+function exportiere(vorlage, format) {
+  const dok = vorlage === 'swot' ? dokSwot() : dokNwa();
+  dok.dateiname = `${dok.datei}_${heuteIso()}`;
+  if (format === 'pdf') { druckePdf(dok); return Promise.resolve(dok.dateiname + '.pdf'); }
+  const f = FORMATE[format];
+  const schreiber = { docx: schreibeDocx, xlsx: schreibeXlsx, odt: schreibeOdt, ods: schreibeOds, md: schreibeMd }[format];
+  const name = `${dok.dateiname}.${f.ext}`;
+  return liefere(schreiber(dok), name, f.mime).then(() => name);
+}
+
+function exportKarte(vorlage) {
+  const fm = EXPORT_FORMATE[vorlage];
+  const knopf = (f, i) => `<button class="btn${i === 0 ? ' voll' : ''}${i > 1 ? ' mehr' : ''}" data-act="export" data-id="${vorlage}:${f}">${FORMATE[f].name}</button>`;
+  return karte('Exportieren', `<p class="neben">Deine Eingaben als Datei zum Weiterbearbeiten oder Teilen. Die Datei entsteht auf deinem Gerät, nichts wird übertragen.</p>
+    <div class="exprow">${fm.map(knopf).join('')}
+    <button class="btn auf" data-act="exp-mehr">Weitere Formate${icon('rechts', 16)}</button>
+    <button class="btn mehr zu" data-act="exp-mehr">${icon('links', 16)}Weniger</button></div>
+    <p class="neben exp-meldung" id="exp-meldung" aria-live="polite"></p>`);
+}
+
 /* ---------- Rückfrage ---------- */
 function frage(text) {
   return new Promise(fertig => {
@@ -591,6 +946,18 @@ const AKTIONEN = {
   zurueck: () => zurueck(),
   info: () => oeffneOverlay('info'),
   zu: () => schliesseOverlay(),
+  export: async (id, el) => {
+    const [vorlage, format] = id.split(':'), meldung = document.getElementById('exp-meldung');
+    meldung.classList.remove('fehler'); meldung.textContent = '';
+    try {
+      const name = await exportiere(vorlage, format);
+      meldung.textContent = format === 'pdf' ? 'Druckansicht geöffnet: wähle „Als PDF sichern“.' : `Datei erstellt: ${name}`;
+    } catch (e) {
+      console.warn('[export]', e);
+      meldung.classList.add('fehler'); meldung.textContent = 'Der Export hat nicht geklappt. Versuch ein anderes Format.';
+    }
+  },
+  'exp-mehr': (id, el) => { const z = el.closest('.exprow'); z.classList.toggle('offen'); },
   term: id => {
     document.getElementById('term-titel').textContent = id;
     document.getElementById('term-text').textContent = GLOSSAR[id] || '';
@@ -622,7 +989,7 @@ function nwaNeu() { sichere('strategie_nwa', nwa); const y = window.scrollY; ren
 document.addEventListener('click', e => {
   if (e.target.classList.contains('overlay') && e.target.id !== 'frage-overlay') { schliesseOverlay(); return; }
   const el = e.target.closest('[data-act]');
-  if (el && AKTIONEN[el.dataset.act]) AKTIONEN[el.dataset.act](el.dataset.id);
+  if (el && AKTIONEN[el.dataset.act]) AKTIONEN[el.dataset.act](el.dataset.id, el);
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && document.querySelector('#info-overlay.show, #term-overlay.show')) schliesseOverlay();

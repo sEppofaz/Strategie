@@ -4,7 +4,7 @@ Statische PWA zum strategischen Denken für Beruf und eigenes Business: Grundlag
 
 ## Stand
 
-- v1.0, live seit 2026-12-11: https://seppofaz.github.io/Strategie/
+- v1.1 (Export der Vorlagen), live seit 2026-12-11: https://seppofaz.github.io/Strategie/
 - Repo `sEppofaz/Strategie` (public), GitHub Pages aus `main`, Pfad `/`. Deploy = `git push`
 
 ## Aufbau
@@ -14,6 +14,10 @@ Statische PWA zum strategischen Denken für Beruf und eigenes Business: Grundlag
 - Eingaben nur in `localStorage` (`strategie_swot`, `strategie_nwa`, `strategie_ort`, `strategie_theme`). IDs und Schlüssel nicht umbenennen, sonst gehen Eingaben verloren
 - `sw.js` – Cache `strategie-v1`; bei Änderungen an Icons, Manifest oder `sw.js` hochzählen
 - Pfade sind relativ, die App läuft lokal und unter `/Strategie/`
+
+## Export der Vorlagen (seit v1.1)
+
+Jede Vorlage hat die Karte „Exportieren“: Word, PDF, Excel sichtbar bzw. je Vorlage die zwei wichtigsten, der Rest unter „Weitere Formate“ (LibreOffice Text/Tabelle, Markdown). Alles im Browser ohne Bibliothek: `dokSwot()`/`dokNwa()` bauen ein neutrales Dokument (Blöcke + Tabelle), je Format ein Schreiber (`schreibeDocx/Xlsx/Odt/Ods/Md`, PDF über Druckansicht `#druck`). Neue Vorlage = Dokumentfunktion + Eintrag in `EXPORT_FORMATE` + `exportKarte('…')`. Excel/ODS der Nutzwertanalyse enthalten echte Formeln. Standard: PKA `BKM/PWA-Standards.md`, „Export befüllter Vorlagen“.
 
 ## Icon
 
