@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Strategie</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" id="theme-color-meta" content="#1b3350">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Strategie">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root {
+  --bg: #f2f2f7; --bg2: #ffffff; --bg3: #e5e5ea; --text: #000000; --text2: #5c5c61; --border: #d1d1d6;
+  --head: #1b3350; --accent: #1f5673; --accent-text: #ffffff; --band: #e3ecf4; --band-gold: #f3ead7;
+  --red: #a63d2f; --shadow: 0 1px 4px rgba(0,0,0,.08);
+  --fs-titel: 22px; --fs-abschnitt: 17px; --fs-text: 15px; --fs-neben: 13px; --feld: 36px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1c1c1e; --bg2: #2c2c2e; --bg3: #3a3a3c; --text: #ffffff; --text2: #b8b8bd; --border: #48484a;
+    --head: #1b3350; --accent: #e0c288; --accent-text: #14202e; --band: #2d4156; --band-gold: #4a4130;
+    --red: #f08a7a; --shadow: 3px 4px 9px rgba(255,255,255,.14);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1c1c1e; --bg2: #2c2c2e; --bg3: #3a3a3c; --text: #ffffff; --text2: #b8b8bd; --border: #48484a;
+  --head: #1b3350; --accent: #e0c288; --accent-text: #14202e; --band: #2d4156; --band-gold: #4a4130;
+  --red: #f08a7a; --shadow: 3px 4px 9px rgba(255,255,255,.14);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: var(--fs-text); line-height: 1.45; }
+button, input, select, textarea { font-family: inherit; color: var(--text); }
+button { cursor: pointer; font-size: var(--fs-text); }
+
+header { background: var(--head); color: #fff; display: flex; align-items: center; justify-content: space-between;
+  padding: calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 12px calc(16px + env(safe-area-inset-left)); }
+header .marke { display: flex; align-items: center; }
+header img { width: 34px; height: 34px; border-radius: 8px; margin-right: 10px; }
+header h1 { font-size: var(--fs-titel); margin: 0; }
+#btn-info { background: rgba(255,255,255,.15); border: none; color: #fff; height: 34px; padding: 0 12px; border-radius: 9px; font-size: var(--fs-neben); font-weight: 600; }
+
+main { max-width: 720px; margin: 0 auto; min-height: 70vh;
+  padding: 12px calc(14px + env(safe-area-inset-right)) calc(90px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left)); }
+
+.karte { background: var(--bg2); border-radius: 14px; box-shadow: var(--shadow); margin-bottom: 14px; overflow: hidden; }
+.karte > h2 { margin: 0; padding: 10px 14px; font-size: var(--fs-abschnitt); background: var(--band); }
+.karte.gold > h2 { background: var(--band-gold); }
+.inhalt { padding: 10px 14px 12px; }
+.inhalt > :first-child { margin-top: 0; }
+.inhalt > :last-child { margin-bottom: 0; }
+.inhalt p, .inhalt ul, .inhalt ol { margin: 8px 0; }
+.inhalt ul, .inhalt ol { padding-left: 20px; }
+.inhalt li { margin-bottom: 5px; }
+.neben { font-size: var(--fs-neben); color: var(--text2); }
+
+.zeile { display: flex; align-items: center; width: 100%; text-align: left; background: none; border: none; border-top: 1px solid var(--border); padding: 11px 14px; min-height: 52px; }
+.zeile:first-of-type { border-top: none; }
+.zeile .zt { flex: 1; }
+.zeile .zt b { display: block; }
+.zeile .zt span { display: block; font-size: var(--fs-neben); color: var(--text2); }
+.zeile svg { flex-shrink: 0; margin-left: 10px; color: var(--text2); }
+
+.term { background: none; border: none; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+
+.btn { height: var(--feld); padding: 0 14px; border-radius: 9px; border: 1px solid var(--accent); background: none; color: var(--accent); font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
+.btn svg { margin-right: 6px; }
+.btn.voll { background: var(--accent); color: var(--accent-text); }
+.btn.gefahr { background: #a63d2f; border-color: #a63d2f; color: #fff; }
+.zurueck { margin-bottom: 12px; }
+h3.seite { font-size: var(--fs-titel); margin: 0 2px 4px; }
+p.unter { margin: 0 2px 14px; color: var(--text2); }
+
+input[type=text], input[type=search], select, textarea { width: 100%; font-size: 16px; /*fs-ausnahme*/ background: var(--bg2); border: 1px solid var(--border); border-radius: 9px; }
+input[type=text], input[type=search], select { height: var(--feld); padding: 0 10px; }
+textarea { padding: 8px 10px; min-height: 84px; resize: vertical; line-height: 1.4; }
+select { -webkit-appearance: none; appearance: none; text-align: center; text-align-last: center; }
+label.feld { display: block; font-weight: 600; margin: 12px 0 2px; }
+label.feld:first-child { margin-top: 0; }
+.hilfe { display: block; font-size: var(--fs-neben); color: var(--text2); font-weight: 400; margin-bottom: 5px; }
+
+.reihe { display: flex; align-items: center; margin-bottom: 6px; }
+.reihe > input[type=text] { flex: 1; min-width: 0; }
+.reihe > select { width: 66px; flex-shrink: 0; margin-left: 6px; }
+.reihe > .bezeichnung { flex: 1; min-width: 0; }
+.weg { flex-shrink: 0; margin-left: 6px; width: var(--feld); height: var(--feld); border-radius: 9px; border: 1px solid var(--border); background: none; color: var(--red); display: flex; align-items: center; justify-content: center; padding: 0; }
+.option { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px; }
+.rang { display: flex; justify-content: space-between; margin: 10px 0 4px; }
+.rang b { margin-right: 10px; }
+.balken { height: 8px; border-radius: 4px; background: var(--bg3); overflow: hidden; }
+.balken div { height: 100%; background: var(--accent); }
+
+.suche { position: relative; margin-bottom: 12px; }
+.suche input { padding-right: 38px; }
+.suche input::-webkit-search-cancel-button { -webkit-appearance: none; }
+#suche-leer { display: none; position: absolute; right: 8px; top: 8px; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 1px solid #d1d1d6; color: #c0392b; align-items: center; justify-content: center; padding: 0; }
+dt { font-weight: 700; margin-top: 12px; }
+dt:first-child { margin-top: 0; }
+dd { margin: 2px 0 0; }
+
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 250; display: flex; background: var(--bg2); border-top: 1px solid var(--border);
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.tab { flex: 1; min-width: 0; background: none; border: none; color: var(--text2); font-size: var(--fs-neben); font-weight: 600; padding: 8px 0 6px; display: flex; flex-direction: column; align-items: center; }
+.tab svg { margin-bottom: 3px; }
+.tab.active { color: var(--accent); }
+
+.back-top { position: fixed; bottom: calc(74px + env(safe-area-inset-bottom)); right: 14px; width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: var(--accent-text); border: none; box-shadow: 0 2px 10px rgba(0,0,0,.25); display: none; align-items: center; justify-content: center; z-index: 200; padding: 0; }
+.back-top.vis { display: flex; }
+
+.ptr { position: fixed; top: -60px; left: 50%; transform: translateX(-50%); background: var(--bg2); border-radius: 20px; padding: 8px 16px; font-size: var(--fs-neben); color: var(--text2); box-shadow: 0 2px 12px rgba(0,0,0,.15); transition: top .2s ease; z-index: 100; white-space: nowrap; }
+.ptr.show { top: calc(env(safe-area-inset-top) + 10px); }
+
+.overlay { display: none; position: fixed; inset: 0; top: 0; right: 0; bottom: 0; left: 0; z-index: 300; background: rgba(0,0,0,.45); align-items: flex-end; justify-content: center; }
+.overlay.show { display: flex; }
+.sheet { background: var(--bg2); border-radius: 20px 20px 0 0; width: 100%; max-width: 720px; max-height: 85vh; display: flex; flex-direction: column; }
+.sheet-hd { padding: 12px 16px 10px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+.sheet-hd strong { font-size: var(--fs-abschnitt); margin-right: 10px; }
+.sheet-body { overflow-y: auto; padding: 14px 16px calc(20px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; }
+.sheet-body p { margin: 0 0 12px; }
+.wahl { display: flex; margin-bottom: 14px; }
+.wahl button { flex: 1; height: var(--feld); border: 1px solid var(--border); background: none; border-radius: 9px; }
+.wahl button + button { margin-left: 6px; }
+.wahl button[aria-checked="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+
+#frage-overlay { z-index: 400; align-items: center; padding: 20px; }
+.frage-karte { background: var(--bg2); border-radius: 16px; padding: 18px; width: 100%; max-width: 340px; }
+.frage-karte p { margin: 0 0 16px; }
+.frage-karte div { display: flex; justify-content: flex-end; }
+.frage-karte .btn + .btn { margin-left: 8px; }
+</style>
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem('strategie_theme');
+    if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+
+<div class="ptr" id="ptr">Aktualisiere…</div>
+
+<header>
+  <div class="marke"><img src="icon-192.png" alt=""><h1>Strategie</h1></div>
+  <button id="btn-info" data-act="info">Info</button>
+</header>
+
+<main id="main"></main>
+<nav class="tabs" id="tabs"></nav>
+<button class="back-top" id="back-top" data-act="hoch" aria-label="Nach oben"></button>
+
+<div class="overlay" id="info-overlay">
+  <div class="sheet" role="dialog" aria-label="Info">
+    <div class="sheet-hd"><strong>Info</strong><button class="btn" data-act="zu">Schließen</button></div>
+    <div class="sheet-body">
+      <p><strong>Strategie</strong> ist dein Werkzeugkasten für strategisches Denken im Beruf und im eigenen Business: Grundlagen, Methoden, Vorlagen zum Ausfüllen, Denkfallen und ein Glossar. Unterstrichene Fachbegriffe kannst du antippen.</p>
+      <div class="wahl" role="radiogroup" aria-label="Darstellung">
+        <button role="radio" data-act="theme" data-id="light">Hell</button>
+        <button role="radio" data-act="theme" data-id="auto">Automatisch</button>
+        <button role="radio" data-act="theme" data-id="dark">Dunkel</button>
+      </div>
+      <p>Was du in die Vorlagen schreibst, bleibt auf diesem Gerät. Nichts davon wird übertragen. Löschst du die Browserdaten, sind die Eingaben weg.</p>
+      <p class="neben" style="text-align:center">Version 1.0 · 11.12.2026 · a sEpp-App</p>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="term-overlay">
+  <div class="sheet" role="dialog" aria-label="Glossar">
+    <div class="sheet-hd"><strong id="term-titel"></strong><button class="btn" data-act="zu">Schließen</button></div>
+    <div class="sheet-body"><p id="term-text"></p></div>
+  </div>
+</div>
+
+<div class="overlay" id="frage-overlay">
+  <div class="frage-karte" role="alertdialog">
+    <p id="frage-text"></p>
+    <div><button class="btn" id="frage-nein">Abbrechen</button><button class="btn gefahr" id="frage-ja">Löschen</button></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ---------- Inhalte. Fachbegriffe: [[Begriff]] oder [[Begriff|angezeigter Text]] ---------- */
+
+const GLOSSAR = {
+  'Strategie': 'Die begründete Wahl, wie du mit begrenzten Mitteln ein wichtiges Ziel erreichst. Sie legt auch fest, was du nicht tust.',
+  'Taktik': 'Die konkreten Schritte, mit denen du eine Strategie in einer bestimmten Situation umsetzt.',
+  'Operative Ebene': 'Das Tagesgeschäft: Aufgaben, Abläufe und Termine, die heute und diese Woche erledigt werden.',
+  'Wettbewerbsvorteil': 'Etwas, das du besser oder günstiger kannst als andere und das sich nicht leicht kopieren lässt.',
+  'Diagnose': 'Die nüchterne Beschreibung der Lage: Was ist die eigentliche Herausforderung, und warum?',
+  'Leitlinie': 'Die grundsätzliche Richtung, mit der du der Herausforderung begegnest. Sie hilft bei jeder Einzelentscheidung.',
+  'Trade-off': 'Ein Zielkonflikt: Mehr von dem einen bedeutet weniger von dem anderen.',
+  'Opportunitätskosten': 'Der Nutzen der besten Alternative, auf die du verzichtest, wenn du dich für etwas entscheidest.',
+  'Systemdenken': 'Zusammenhänge und Rückwirkungen betrachten statt einzelne Ursachen und Wirkungen.',
+  'Vision': 'Ein Bild davon, wo du in einigen Jahren stehen willst.',
+  'SWOT': 'Abkürzung für Strengths, Weaknesses, Opportunities, Threats: Stärken, Schwächen, Chancen, Risiken.',
+  'TOWS': 'Die Fortsetzung der SWOT-Analyse: Aus je zwei Feldern wird eine Handlungsidee, zum Beispiel Stärke nutzen, um eine Chance zu ergreifen.',
+  'Five Forces': 'Modell von Michael Porter: Fünf Kräfte bestimmen, wie viel sich in einer Branche verdienen lässt.',
+  'Verhandlungsmacht': 'Wie stark eine Seite Preise und Bedingungen bestimmen kann, etwa ein Großkunde oder ein einziger Lieferant.',
+  'Substitut': 'Ein anderes Produkt, das dasselbe Bedürfnis erfüllt. Die Videokonferenz ist ein Substitut für die Dienstreise.',
+  'Markteintrittsbarriere': 'Alles, was neuen Anbietern den Start schwer macht: hohe Kosten, Vorschriften, treue Kunden.',
+  'Stakeholder': 'Alle Personen und Gruppen, die dein Vorhaben beeinflussen oder davon betroffen sind.',
+  'Root Cause': 'Die Grundursache eines Problems. Wird sie behoben, taucht das Problem nicht wieder auf.',
+  'MECE': 'Mutually Exclusive, Collectively Exhaustive: Die Teile überschneiden sich nicht, und zusammen fehlt nichts.',
+  'Issue Tree': 'Ein Fragenbaum, der eine große Frage Ebene für Ebene in kleinere, prüfbare Fragen zerlegt.',
+  'Hypothese': 'Eine begründete Vermutung, die du gezielt prüfst.',
+  'Diversifikation': 'Mit einem neuen Angebot in einen neuen Markt gehen. Das bringt die größte Unsicherheit.',
+  'Marktdurchdringung': 'Mehr vom bestehenden Angebot im bestehenden Markt verkaufen.',
+  'Blue Ocean': 'Ein Markt ohne direkte Konkurrenz, weil du den Nutzen neu zusammenstellst. Das Gegenstück ist der umkämpfte „Red Ocean“.',
+  'Nutzenversprechen': 'Der Satz, der erklärt, warum ein Kunde gerade dein Angebot wählen soll. Englisch: Value Proposition.',
+  'Nutzwertanalyse': 'Ein Punkteverfahren: Kriterien gewichten, Optionen bewerten, Ergebnisse vergleichen.',
+  'Gewichtung': 'Wie wichtig ein Kriterium im Vergleich zu den anderen ist.',
+  'Delegieren': 'Eine Aufgabe samt Verantwortung an jemand anderen übergeben.',
+  'Pre-Mortem': 'Du stellst dir vor, das Vorhaben sei gescheitert, und suchst vorab nach den Gründen.',
+  'Szenario': 'Eine in sich stimmige Beschreibung, wie die Zukunft aussehen könnte. Keine Vorhersage.',
+  'Frühindikator': 'Ein Zeichen, an dem du früh erkennst, in welche Richtung sich etwas entwickelt.',
+  'OKR': 'Objectives and Key Results: ein anspruchsvolles Ziel und wenige messbare Ergebnisse, die zeigen, ob du es erreichst.',
+  'Objective': 'Das Ziel im OKR: in Worten beschrieben, verständlich und motivierend.',
+  'Key Result': 'Ein messbares Ergebnis im OKR, mit Ausgangswert und Zielwert.',
+  'KPI': 'Key Performance Indicator: eine Kennzahl, die den laufenden Betrieb misst.',
+  'Kognitive Verzerrung': 'Ein typischer Denkfehler, der Urteile unbemerkt in eine Richtung schiebt. Englisch: Bias.',
+  'Referenzklasse': 'Eine Gruppe ähnlicher früherer Vorhaben, an deren tatsächlichem Verlauf du deine Schätzung prüfst.',
+  'Advocatus Diaboli': 'Eine Person, die den Auftrag hat, bewusst dagegen zu argumentieren.'
+};
+
+const GRUNDLAGEN = [
+  { titel: 'Was Strategie ist', html: [
+    '[[Strategie]] ist die Antwort auf die Frage: Wie erreichen wir mit begrenzten Mitteln das, was wirklich zählt?',
+    'Sie ist eine Wahl. Wer alles gleichzeitig will, hat keine Strategie. Zu jeder guten Strategie gehört ein klares Nein.'
+  ]},
+  { titel: 'Was Strategie nicht ist', liste: [
+    'Ein Ziel allein: „20 % mehr Umsatz“ sagt nicht, wie.',
+    'Eine Wunschliste: zwölf Prioritäten sind keine.',
+    'Eine [[Vision]]: Sie zeigt die Richtung, aber noch keinen Weg.',
+    'Tagesgeschäft gut zu erledigen: Das ist nötig, verschafft aber selten einen [[Wettbewerbsvorteil]].'
+  ]},
+  { titel: 'Drei Ebenen', liste: [
+    'Strategisch: Welche Kunden wollen wir in drei Jahren bedienen?',
+    '[[Taktik|Taktisch]]: Mit welcher Aktion gewinnen wir sie in diesem Quartal?',
+    '[[Operative Ebene|Operativ]]: Wer ruft heute welchen Interessenten an?'
+  ]},
+  { titel: 'Der Kern guter Strategie', html: ['Nach Richard Rumelt besteht sie aus drei Teilen:'], nummern: [
+    '[[Diagnose]]: Was ist die eigentliche Herausforderung?',
+    '[[Leitlinie]]: Welchen grundsätzlichen Weg wählen wir?',
+    'Abgestimmte Maßnahmen: Welche Schritte verstärken sich gegenseitig?'
+  ], danach: ['Beispiel eigenes Business: Anfragen kommen unregelmäßig (Diagnose). Wir konzentrieren uns auf Stammkunden mit Wartungsbedarf (Leitlinie). Wir bieten ein Jahrespaket an, planen feste Termine und fragen aktiv nach Empfehlungen (Maßnahmen).'] },
+  { titel: 'Drei Denkhaltungen', liste: [
+    'Vom Ende her denken: Wie sieht Erfolg in drei Jahren aus, und was muss davor passiert sein?',
+    'Im Sinne des [[Systemdenken|Systemdenkens]]: Was löst meine Entscheidung als Nächstes aus, und wie reagieren andere?',
+    'Bewusst weglassen: Jedes Ja kostet [[Opportunitätskosten]].'
+  ]}
+];
+
+const GRUPPEN = ['Lage verstehen', 'Problem finden', 'Optionen entwickeln', 'Entscheiden', 'Zukunft und Umsetzung'];
+
+const METHODEN = [
+  { id: 'swot', gruppe: 0, name: 'SWOT und TOWS', kurz: 'Stärken, Schwächen, Chancen und Risiken verbinden', vorlage: 'swot',
+    wozu: 'Du willst wissen, wo du stehst, und daraus Handlungen ableiten. [[SWOT]] sammelt, [[TOWS]] verbindet.',
+    schritte: ['Lege fest, worum es geht: ein Angebot, ein Team, dein Business.', 'Sammle Stärken und Schwächen. Sie liegen bei dir.', 'Sammle Chancen und Risiken. Sie kommen von außen.', 'Verbinde je zwei Felder zu einer Handlungsidee.', 'Wähle höchstens drei Ideen aus.'],
+    beispiel: 'Du machst dich als Beraterin oder Berater selbstständig. Stärke: Branchenerfahrung. Chance: Viele Betriebe müssen Abläufe digitalisieren. Idee: ein Festpreis-Paket für genau diese Betriebe.',
+    fehler: 'Bei der Liste stehen bleiben. Ohne den TOWS-Schritt folgt aus der Analyse nichts.' },
+  { id: 'five', gruppe: 0, name: 'Five Forces', kurz: 'Wie hart ist der Markt?',
+    wozu: 'Du willst einschätzen, ob sich in einem Markt Geld verdienen lässt. Die [[Five Forces]] zeigen, wer dir den Gewinn streitig macht.',
+    schritte: ['Rivalität: Wie hart kämpfen die bestehenden Anbieter?', 'Neue Anbieter: Wie hoch ist die [[Markteintrittsbarriere]]?', 'Ersatz: Welches [[Substitut]] gibt es?', 'Kunden: Wie groß ist ihre [[Verhandlungsmacht]]?', 'Lieferanten: Wie abhängig bist du von ihnen?', 'Wo ist der Druck am größten? Dort setzt deine Strategie an.'],
+    beispiel: 'Online-Handel mit Standardware: viele Anbieter, leichter Einstieg, Kunden vergleichen in Sekunden. Ohne Besonderheit bleibt nur der Preis.',
+    fehler: 'Alle fünf Kräfte abhaken, ohne zu sagen, welche zählt.' },
+  { id: 'stake', gruppe: 0, name: 'Stakeholder-Map', kurz: 'Wer hat Einfluss, wer ist betroffen?',
+    wozu: 'Du planst eine Veränderung und willst wissen, wen du wie einbinden musst.',
+    schritte: ['Liste alle [[Stakeholder]] auf.', 'Bewerte je Person Einfluss und Interesse (hoch oder niedrig).', 'Hoher Einfluss, hohes Interesse: eng einbinden.', 'Hoher Einfluss, wenig Interesse: zufrieden halten.', 'Wenig Einfluss, hohes Interesse: laufend informieren.', 'Beides niedrig: beobachten.'],
+    beispiel: 'Ein neues System in der Abteilung: Die Leitung gibt das Budget frei, das Team arbeitet täglich damit, der Betriebsrat muss zustimmen. Alle drei brauchen früh ein eigenes Gespräch.',
+    fehler: 'Stille Beteiligte vergessen, die später blockieren können.' },
+  { id: 'why', gruppe: 1, name: '5-Why', kurz: 'Fünfmal „Warum?“ bis zur Ursache',
+    wozu: 'Ein Problem kehrt wieder. Du suchst die [[Root Cause]] statt am Symptom zu arbeiten.',
+    schritte: ['Beschreibe das Problem in einem Satz.', 'Frage: Warum passiert das?', 'Frage zur Antwort wieder „Warum?“.', 'Wiederhole das, bis du etwas findest, das du ändern kannst. Oft sind es etwa fünf Runden.', 'Lege eine Maßnahme gegen diese Ursache fest.'],
+    beispiel: 'Rechnungen werden spät bezahlt. Warum? Sie gehen spät raus. Warum? Die Leistungsdaten fehlen. Warum? Sie werden erst am Monatsende erfasst. Maßnahme: direkt nach dem Auftrag erfassen.',
+    fehler: 'Bei „Person X hat nicht aufgepasst“ aufhören. Frage weiter, warum der Ablauf das zulässt.' },
+  { id: 'issue', gruppe: 1, name: 'Issue Tree (MECE)', kurz: 'Eine große Frage sauber zerlegen',
+    wozu: 'Die Frage ist zu groß, um sie direkt zu beantworten. Der [[Issue Tree]] macht sie bearbeitbar.',
+    schritte: ['Schreibe die Hauptfrage auf.', 'Teile sie in zwei bis vier Unterfragen nach dem [[MECE]]-Prinzip.', 'Zerlege weiter, bis du jede Frage mit Daten prüfen kannst.', 'Bilde je Ast eine [[Hypothese]].', 'Prüfe zuerst den Ast mit der größten Wirkung.'],
+    beispiel: '„Warum sinkt der Gewinn?“ → weniger Umsatz oder höhere Kosten. Umsatz → weniger Kunden oder weniger Umsatz je Kunde.',
+    fehler: 'Äste, die sich überschneiden. Dann prüfst du dasselbe doppelt und übersiehst anderes.' },
+  { id: 'ansoff', gruppe: 2, name: 'Ansoff-Matrix', kurz: 'Vier Wege zum Wachstum',
+    wozu: 'Du willst wachsen und suchst die passende Richtung.',
+    schritte: ['[[Marktdurchdringung]]: bestehendes Angebot, bestehende Kunden. Geringstes Risiko.', 'Marktentwicklung: bestehendes Angebot, neue Kunden.', 'Produktentwicklung: neues Angebot, bestehende Kunden.', '[[Diversifikation]]: neues Angebot, neue Kunden. Höchstes Risiko.', 'Prüfe die Felder in dieser Reihenfolge.'],
+    beispiel: 'Ein Handwerksbetrieb: mehr Aufträge von Stammkunden, dieselbe Leistung im Nachbarlandkreis, zusätzlich Wartungsverträge, oder Verkauf von Material an Privatleute.',
+    fehler: 'Zu früh diversifizieren, obwohl im bestehenden Geschäft noch viel möglich ist.' },
+  { id: 'ocean', gruppe: 2, name: 'Blue Ocean: Vier Aktionen', kurz: 'Anders sein statt nur besser',
+    wozu: 'Du willst dem Preiskampf entkommen und einen [[Blue Ocean]] finden.',
+    schritte: ['Eliminieren: Was ist in der Branche üblich, bringt dem Kunden aber wenig?', 'Reduzieren: Wovon reicht deutlich weniger?', 'Steigern: Was sollte weit über dem Üblichen liegen?', 'Erschaffen: Was bietet noch niemand an?', 'Formuliere daraus ein neues [[Nutzenversprechen]].'],
+    beispiel: 'Steuerberatung für Gründer: keine Termine vor Ort, weniger Sonderfälle, schnellere Antworten, neu ein monatlicher Festpreis mit verständlichem Kurzbericht.',
+    fehler: 'Nur „Steigern“ und „Erschaffen“ ausfüllen. Dann wird es teurer, aber nicht anders.' },
+  { id: 'nutzwert', gruppe: 3, name: 'Nutzwertanalyse', kurz: 'Optionen nach Kriterien vergleichen', vorlage: 'nwa',
+    wozu: 'Du hast mehrere Optionen und mehrere Kriterien. Die [[Nutzwertanalyse]] macht die Abwägung sichtbar.',
+    schritte: ['Lege drei bis fünf Kriterien fest.', 'Gib jedem eine [[Gewichtung]], bevor du die Optionen bewertest.', 'Bewerte jede Option je Kriterium.', 'Vergleiche die gewichteten Ergebnisse.', 'Prüfe: Fühlt sich der Sieger falsch an? Dann fehlt vermutlich ein Kriterium.'],
+    beispiel: 'Welche Software? Kriterien: Kosten, Bedienung, Schnittstellen, Datenschutz.',
+    fehler: 'Gewichte so lange ändern, bis der Wunschsieger vorne liegt.' },
+  { id: 'eisen', gruppe: 3, name: 'Eisenhower-Matrix', kurz: 'Wichtig vor dringend',
+    wozu: 'Alles wirkt dringend. Du willst Zeit für das Wichtige gewinnen.',
+    schritte: ['Wichtig und dringend: sofort selbst erledigen.', 'Wichtig, nicht dringend: fest einplanen. Hier entsteht Strategie.', 'Dringend, nicht wichtig: [[Delegieren|delegieren]].', 'Weder noch: streichen.'],
+    beispiel: 'Kundenreklamation: sofort. Neues Angebot entwickeln: Freitagvormittag blocken. Terminabsprachen: abgeben.',
+    fehler: 'Das zweite Feld verschieben, weil nichts drängt.' },
+  { id: 'premortem', gruppe: 3, name: 'Pre-Mortem', kurz: 'Das Scheitern vorab durchspielen',
+    wozu: 'Kurz vor einer großen Entscheidung willst du Risiken finden, die sonst niemand ausspricht. Dafür gibt es das [[Pre-Mortem]].',
+    schritte: ['„Es ist ein Jahr später. Das Vorhaben ist gescheitert.“', 'Jede Person schreibt für sich die Gründe auf.', 'Gründe sammeln, ohne sie zu bewerten.', 'Die wahrscheinlichsten und schwersten auswählen.', 'Je Grund eine Gegenmaßnahme und ein Warnzeichen festlegen.'],
+    beispiel: 'Vor dem Start eines Online-Angebots: „Niemand hat davon erfahren.“ Gegenmaßnahme: zehn Interessenten gewinnen, bevor gebaut wird.',
+    fehler: 'Erst in der Runde diskutieren. Dann prägt die erste Meinung alle anderen.' },
+  { id: 'szenario', gruppe: 4, name: 'Szenariotechnik', kurz: 'Auf mehrere Zukünfte vorbereitet sein',
+    wozu: 'Die Zukunft ist offen. Du willst eine Strategie, die in verschiedenen Lagen trägt.',
+    schritte: ['Lege Frage und Zeitraum fest.', 'Wähle die zwei unsichersten und wichtigsten Einflüsse.', 'Kreuze sie: Das ergibt vier [[Szenario|Szenarien]].', 'Frage je Szenario: Was tun wir dann?', 'Bestimme [[Frühindikator|Frühindikatoren]] für jedes.'],
+    beispiel: 'Dein Business in drei Jahren: Nachfrage steigt oder sinkt, KI ersetzt einen kleinen oder großen Teil deiner Leistung.',
+    fehler: 'Nur „gut, mittel, schlecht“ beschreiben. Gute Szenarien unterscheiden sich in der Art, nicht nur im Ausmaß.' },
+  { id: 'okr', gruppe: 4, name: 'OKR', kurz: 'Ziele messbar machen',
+    wozu: 'Die Richtung steht. Mit [[OKR]] wird daraus ein überprüfbarer Plan für ein Quartal.',
+    schritte: ['Formuliere ein [[Objective]].', 'Ergänze zwei bis vier [[Key Result|Key Results]] mit Zahlen.', 'Prüfe wöchentlich kurz den Stand.', 'Werte am Quartalsende aus: Was haben wir gelernt?'],
+    beispiel: 'Objective: Stammkunden werden unser Fundament. Key Results: 15 Wartungsverträge, 40 % Umsatz aus Bestandskunden, 5 Empfehlungen.',
+    fehler: 'Aufgaben als Key Results aufschreiben. „Newsletter starten“ ist eine Aufgabe, „200 Abonnenten“ ein Ergebnis. Auch eine laufende [[KPI]] ist noch kein Ziel.' }
+];
+
+const DENKFALLEN = [
+  { name: 'Bestätigungsfehler', was: 'Du suchst und glaubst vor allem das, was deine Meinung stützt. Er ist die wohl bekannteste [[Kognitive Verzerrung|kognitive Verzerrung]].', beispiel: 'Von zehn Kundenstimmen merkst du dir die drei begeisterten.', gegen: 'Frage vorab: Woran würde ich erkennen, dass ich falsch liege?' },
+  { name: 'Sunk-Cost-Falle', was: 'Du machst weiter, weil du schon viel investiert hast.', beispiel: '„Wir haben zwei Jahre entwickelt, jetzt können wir nicht aufhören.“', gegen: 'Frage: Würde ich heute neu damit anfangen?' },
+  { name: 'Anker-Effekt', was: 'Die erste Zahl prägt alle folgenden Schätzungen.', beispiel: 'Der Kunde nennt 2.000 €, und dein Angebot bleibt in der Nähe.', gegen: 'Schätze selbst, bevor du fremde Zahlen hörst.' },
+  { name: 'Überoptimismus', was: 'Du unterschätzt Dauer, Kosten und Hindernisse.', beispiel: 'Die Website sollte in vier Wochen fertig sein. Es werden vier Monate.', gegen: 'Nimm eine [[Referenzklasse]]: Wie lange haben ähnliche Vorhaben wirklich gedauert?' },
+  { name: 'Gruppendenken', was: 'Die Einigkeit im Team wird wichtiger als die beste Lösung.', beispiel: 'Alle nicken, nachdem die Leitung ihre Meinung gesagt hat.', gegen: 'Erst einzeln aufschreiben lassen, oder eine Person als [[Advocatus Diaboli]] bestimmen.' }
+];
+
+const SWOT_FELDER = [
+  ['s', 'Stärken', 'Was kannst du besonders gut?'],
+  ['w', 'Schwächen', 'Wo fehlt dir etwas?'],
+  ['o', 'Chancen', 'Was passiert draußen, das dir nützt?'],
+  ['t', 'Risiken', 'Was passiert draußen, das dir schadet?']
+];
+const TOWS_FELDER = [
+  ['so', 'Stärken + Chancen', 'Welche Stärke nutzt welche Chance?'],
+  ['wo', 'Schwächen + Chancen', 'Welche Chance hilft, eine Schwäche abzubauen?'],
+  ['st', 'Stärken + Risiken', 'Welche Stärke schützt vor welchem Risiko?'],
+  ['wt', 'Schwächen + Risiken', 'Was musst du vermeiden oder absichern?']
+];
+
+/* ---------- Symbole (Lucide) ---------- */
+const ICONS = {
+  buch: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+  kompass: '<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/>',
+  stift: '<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/>',
+  warnung: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  glossar: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="m8 13 4-7 4 7"/><path d="M9.1 11h5.7"/>',
+  rechts: '<path d="m9 18 6-6-6-6"/>',
+  links: '<path d="m15 18-6-6 6-6"/>',
+  hoch: '<path d="m18 15-6-6-6 6"/>',
+  kreuz: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  muell: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+  zurueck: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>'
+};
+function icon(n, g = 18) {
+  return `<svg width="${g}" height="${g}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+}
+
+const TABS = [
+  { id: 'grundlagen', name: 'Grundlagen', icon: 'buch' },
+  { id: 'methoden', name: 'Methoden', icon: 'kompass' },
+  { id: 'vorlagen', name: 'Vorlagen', icon: 'stift' },
+  { id: 'denkfallen', name: 'Denkfallen', icon: 'warnung' },
+  { id: 'glossar', name: 'Glossar', icon: 'glossar' }
+];
+
+/* ---------- Speicher ---------- */
+function lade(key, ersatz) {
+  try { const v = JSON.parse(localStorage.getItem(key)); return v && typeof v === 'object' ? v : ersatz; } catch (e) { return ersatz; }
+}
+let speicherGewarnt = false;
+function sichere(key, wert) {
+  try { localStorage.setItem(key, JSON.stringify(wert)); }
+  catch (e) {
+    console.warn('[speichern]', e);
+    if (!speicherGewarnt) { speicherGewarnt = true; document.getElementById('main').insertAdjacentHTML('afterbegin', '<div class="karte gold"><div class="inhalt">Deine Eingaben lassen sich nicht speichern. Prüfe, ob der private Modus aktiv ist.</div></div>'); }
+  }
+}
+function neueId() { return Math.random().toString(36).slice(2, 9); }
+function leereNwa() {
+  return { frage: '', kriterien: [{ id: neueId(), name: 'Nutzen', gewicht: 5 }, { id: neueId(), name: 'Aufwand (10 = gering)', gewicht: 3 }],
+    optionen: [{ id: neueId(), name: '', werte: {} }, { id: neueId(), name: '', werte: {} }] };
+}
+let swot = lade('strategie_swot', {});
+let nwa = lade('strategie_nwa', null);
+if (!nwa || !Array.isArray(nwa.kriterien) || !Array.isArray(nwa.optionen)) nwa = leereNwa();
+
+/* ---------- Zustand ---------- */
+const gemerkt = lade('strategie_ort', {});
+const S = {
+  tab: TABS.some(t => t.id === gemerkt.tab) ? gemerkt.tab : 'grundlagen',
+  sub: { methoden: null, vorlagen: null },
+  scroll: {},
+  suche: ''
+};
+if (gemerkt.sub) {
+  if (METHODEN.some(m => m.id === gemerkt.sub.methoden)) S.sub.methoden = gemerkt.sub.methoden;
+  if (['swot', 'nwa'].includes(gemerkt.sub.vorlagen)) S.sub.vorlagen = gemerkt.sub.vorlagen;
+}
+
+/* ---------- Darstellung ---------- */
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function fmt(s) {
+  return esc(s).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, k, label) => `<button class="term" data-act="term" data-id="${k}">${label || k}</button>`);
+}
+function karte(titel, inhalt, klasse = '') { return `<section class="karte ${klasse}"><h2>${titel}</h2><div class="inhalt">${inhalt}</div></section>`; }
+const absaetze = a => (a || []).map(t => `<p>${fmt(t)}</p>`).join('');
+const punkte = (a, tag) => a ? `<${tag}>${a.map(t => `<li>${fmt(t)}</li>`).join('')}</${tag}>` : '';
+function zeile(act, id, titel, unter) {
+  return `<button class="zeile" data-act="${act}" data-id="${id}"><span class="zt"><b>${esc(titel)}</b><span>${esc(unter)}</span></span>${icon('rechts')}</button>`;
+}
+const zurueckKnopf = text => `<button class="btn zurueck" data-act="zurueck">${icon('links', 16)}${text}</button>`;
+
+const SEITEN = {
+  grundlagen: () => GRUNDLAGEN.map(g => karte(esc(g.titel), absaetze(g.html) + punkte(g.liste, 'ul') + punkte(g.nummern, 'ol') + absaetze(g.danach))).join(''),
+
+  methoden: () => {
+    const m = METHODEN.find(x => x.id === S.sub.methoden);
+    if (!m) {
+      return GRUPPEN.map((g, i) => `<section class="karte"><h2>${g}</h2>${METHODEN.filter(x => x.gruppe === i).map(x => zeile('methode', x.id, x.name, x.kurz)).join('')}</section>`).join('');
+    }
+    return zurueckKnopf('Alle Methoden') + `<h3 class="seite">${esc(m.name)}</h3><p class="unter">${esc(m.kurz)}</p>` +
+      karte('Wozu', `<p>${fmt(m.wozu)}</p>`) +
+      karte('So geht’s', punkte(m.schritte, 'ol')) +
+      karte('Beispiel', `<p>${fmt(m.beispiel)}</p>`) +
+      karte('Typischer Fehler', `<p>${fmt(m.fehler)}</p>`, 'gold') +
+      (m.vorlage ? `<button class="btn voll" data-act="vorlage" data-id="${m.vorlage}">${icon('stift', 16)}Vorlage ausfüllen</button>` : '');
+  },
+
+  vorlagen: () => {
+    if (S.sub.vorlagen === 'swot') return seiteSwot();
+    if (S.sub.vorlagen === 'nwa') return seiteNwa();
+    return `<section class="karte"><h2>Zum Ausfüllen</h2>${zeile('vorlage', 'swot', 'SWOT und TOWS', 'Lage erfassen und Handlungen ableiten')}${zeile('vorlage', 'nwa', 'Nutzwertanalyse', 'Optionen gewichtet vergleichen')}</section>
+      <p class="unter">Deine Eingaben bleiben auf diesem Gerät</p>`;
+  },
+
+  denkfallen: () => DENKFALLEN.map(d => karte(esc(d.name), `<p>${fmt(d.was)}</p><p><b>Beispiel:</b> ${fmt(d.beispiel)}</p><p><b>Gegenmittel:</b> ${fmt(d.gegen)}</p>`)).join(''),
+
+  glossar: () => `<div class="suche"><input type="search" id="suche" placeholder="Begriff suchen" aria-label="Begriff suchen" autocomplete="off" value="${esc(S.suche)}"><button id="suche-leer" data-act="suche-leer" aria-label="Suche leeren">${icon('kreuz', 12)}</button></div><div id="treffer"></div>`
+};
+
+function seiteSwot() {
+  const felder = liste => liste.map(([k, name, hilfe]) =>
+    `<label class="feld" for="swot-${k}">${name}<span class="hilfe">${hilfe}</span></label><textarea id="swot-${k}" data-swot="${k}">${esc(swot[k] || '')}</textarea>`).join('');
+  return zurueckKnopf('Alle Vorlagen') + '<h3 class="seite">SWOT und TOWS</h3><p class="unter">Wird beim Tippen gespeichert</p>' +
+    karte('1. Lage erfassen', `<label class="feld" for="swot-thema">Worum geht es?</label><input type="text" id="swot-thema" data-swot="thema" value="${esc(swot.thema || '')}">` + felder(SWOT_FELDER)) +
+    karte('2. Handlungen ableiten', felder(TOWS_FELDER), 'gold') +
+    `<button class="btn" data-act="reset-swot">${icon('zurueck', 16)}Zurücksetzen</button>`;
+}
+
+function auswahl(max, wert, attr, label, leer) {
+  let o = leer ? '<option value="">–</option>' : '';
+  for (let i = 1; i <= max; i++) o += `<option value="${i}"${Number(wert) === i ? ' selected' : ''}>${i}</option>`;
+  return `<select ${attr} aria-label="${esc(label)}">${o}</select>`;
+}
+const kName = (k, i) => k.name.trim() || `Kriterium ${i + 1}`;
+
+function seiteNwa() {
+  const kriterien = nwa.kriterien.map((k, i) => `<div class="reihe">
+    <input type="text" data-kriterium="${k.id}" value="${esc(k.name)}" placeholder="Kriterium ${i + 1}" aria-label="Name Kriterium ${i + 1}">
+    ${auswahl(5, k.gewicht, `data-gewicht="${k.id}"`, 'Gewicht')}
+    <button class="weg" data-act="weg-kriterium" data-id="${k.id}" aria-label="Kriterium entfernen">${icon('muell', 16)}</button></div>`).join('');
+  const optionen = nwa.optionen.map((o, i) => `<div class="${i ? 'option' : ''}">
+    <div class="reihe"><input type="text" data-option="${o.id}" value="${esc(o.name)}" placeholder="Option ${i + 1}" aria-label="Name Option ${i + 1}">
+    <button class="weg" data-act="weg-option" data-id="${o.id}" aria-label="Option entfernen">${icon('muell', 16)}</button></div>
+    ${nwa.kriterien.map((k, j) => `<div class="reihe"><span class="bezeichnung" data-kname="${k.id}">${esc(kName(k, j))}</span>${auswahl(10, o.werte[k.id], `data-wert="${k.id}" data-von="${o.id}"`, 'Punkte', true)}</div>`).join('')}
+    </div>`).join('');
+  return zurueckKnopf('Alle Vorlagen') + '<h3 class="seite">Nutzwertanalyse</h3><p class="unter">Wird beim Tippen gespeichert</p>' +
+    karte('Deine Frage', `<input type="text" id="nwa-frage" value="${esc(nwa.frage)}" placeholder="z. B. Welche Software nehmen wir?" aria-label="Deine Frage">`) +
+    karte('1. Kriterien und Gewicht', `<p class="neben">Gewicht 1 = wenig wichtig, 5 = sehr wichtig</p>${kriterien}<button class="btn" data-act="neu-kriterium">${icon('plus', 16)}Kriterium</button>`) +
+    karte('2. Optionen bewerten', `<p class="neben">1 Punkt = schlecht, 10 Punkte = sehr gut</p>${optionen}<p><button class="btn" data-act="neu-option">${icon('plus', 16)}Option</button></p>`) +
+    karte('3. Ergebnis', '<div id="ergebnis" aria-live="polite"></div>', 'gold') +
+    `<button class="btn" data-act="reset-nwa">${icon('zurueck', 16)}Zurücksetzen</button>`;
+}
+
+function ergebnis() {
+  const el = document.getElementById('ergebnis');
+  if (!el) return;
+  const summe = nwa.kriterien.reduce((n, k) => n + Number(k.gewicht), 0);
+  const fertig = nwa.optionen
+    .map((o, i) => ({ name: o.name.trim() || `Option ${i + 1}`, voll: summe > 0 && nwa.kriterien.every(k => Number(o.werte[k.id]) > 0),
+      wert: nwa.kriterien.reduce((n, k) => n + Number(k.gewicht) * Number(o.werte[k.id] || 0), 0) / (summe || 1) }))
+    .filter(o => o.voll).sort((a, b) => b.wert - a.wert);
+  const offen = nwa.optionen.length - fertig.length;
+  el.innerHTML = (fertig.length ? fertig.map((o, i) => `<div class="rang"><b>${i + 1}. ${esc(o.name)}</b><span>${o.wert.toFixed(1).replace('.', ',')} von 10</span></div><div class="balken"><div style="width:${o.wert * 10}%"></div></div>`).join('')
+    : '<p>Vergib für eine Option alle Punkte, dann erscheint hier die Rangfolge.</p>') +
+    (fertig.length && offen ? `<p class="neben">Noch nicht vollständig bewertet: ${offen}</p>` : '');
+}
+
+function treffer() {
+  const el = document.getElementById('treffer');
+  if (!el) return;
+  const q = S.suche.trim().toLocaleLowerCase('de');
+  const keys = Object.keys(GLOSSAR).filter(k => !q || (k + ' ' + GLOSSAR[k]).toLocaleLowerCase('de').includes(q))
+    .sort((a, b) => a.localeCompare(b, 'de'));
+  el.innerHTML = keys.length
+    ? `<section class="karte"><div class="inhalt"><dl style="margin:0">${keys.map(k => `<dt>${esc(k)}</dt><dd>${esc(GLOSSAR[k])}</dd>`).join('')}</dl></div></section>`
+    : '<p class="unter">Kein Begriff gefunden. Versuch ein kürzeres Wort.</p>';
+  document.getElementById('suche-leer').style.display = S.suche ? 'flex' : 'none';
+}
+
+function render() {
+  document.getElementById('tabs').innerHTML = TABS.map(t =>
+    `<button class="tab${t.id === S.tab ? ' active' : ''}" data-act="tab" data-id="${t.id}"${t.id === S.tab ? ' aria-current="page"' : ''}>${icon(t.icon, 20)}${t.name}</button>`).join('');
+  document.getElementById('main').innerHTML = SEITEN[S.tab]();
+  ergebnis();
+  treffer();
+  sichere('strategie_ort', { tab: S.tab, sub: S.sub });
+}
+
+/* ---------- Navigation ---------- */
+const stand = extra => Object.assign({ tab: S.tab, sub: Object.assign({}, S.sub), ov: null }, extra);
+const scrollKey = () => S.tab + ':' + (S.sub[S.tab] || '');
+function merkeScroll() { S.scroll[scrollKey()] = window.scrollY; }
+
+function wechsleTab(id) {
+  merkeScroll();
+  if (id === S.tab) { S.sub[id] = null; S.scroll[scrollKey()] = 0; }
+  S.tab = id;
+  history.replaceState(stand(), '');
+  render();
+  window.scrollTo(0, S.scroll[scrollKey()] || 0);
+}
+function oeffne(tab, sub) {
+  merkeScroll();
+  S.tab = tab; S.sub[tab] = sub;
+  history.pushState(stand({ tiefer: tab }), '');
+  render();
+  window.scrollTo(0, 0);
+}
+function zurueck() {
+  if (history.state && history.state.tiefer === S.tab) { history.back(); return; }
+  S.sub[S.tab] = null;
+  history.replaceState(stand(), '');
+  render();
+  window.scrollTo(0, 0);
+}
+
+const OVERLAYS = { info: 'info-overlay', term: 'term-overlay' };
+function zeigeOverlay(name) {
+  for (const n in OVERLAYS) document.getElementById(OVERLAYS[n]).classList.toggle('show', n === name);
+}
+function oeffneOverlay(name) { history.pushState(stand({ ov: name }), ''); zeigeOverlay(name); }
+function schliesseOverlay() {
+  if (history.state && history.state.ov) history.back();
+  zeigeOverlay(null);
+}
+window.addEventListener('popstate', e => {
+  const s = e.state;
+  if (!s) return;
+  merkeScroll();
+  const anders = s.tab !== S.tab || s.sub[s.tab] !== S.sub[S.tab];
+  zeigeOverlay(s.ov);
+  if (anders) {
+    S.tab = s.tab; S.sub[s.tab] = s.sub[s.tab]; // andere Tabs behalten ihren Stand
+    render();
+    window.scrollTo(0, S.scroll[scrollKey()] || 0);
+  }
+});
+
+/* ---------- Rückfrage ---------- */
+function frage(text) {
+  return new Promise(fertig => {
+    const ov = document.getElementById('frage-overlay');
+    const antworte = ja => { ov.classList.remove('show'); ov.onclick = null; document.onkeydown = null; fertig(ja); };
+    document.getElementById('frage-text').textContent = text;
+    ov.classList.add('show');
+    ov.onclick = e => { if (e.target === ov || e.target.id === 'frage-nein') antworte(false); else if (e.target.id === 'frage-ja') antworte(true); };
+    document.onkeydown = e => { if (e.key === 'Escape') antworte(false); };
+  });
+}
+
+/* ---------- Darstellung hell/dunkel ---------- */
+const dunkelSystem = window.matchMedia('(prefers-color-scheme: dark)');
+function themeWahl() { try { const t = localStorage.getItem('strategie_theme'); return t === 'light' || t === 'dark' ? t : 'auto'; } catch (e) { return 'auto'; } }
+function zeigeTheme(wahl) {
+  if (wahl === 'auto') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', wahl);
+  document.querySelectorAll('[data-act="theme"]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.id === wahl)));
+}
+
+/* ---------- Ereignisse ---------- */
+const AKTIONEN = {
+  tab: id => wechsleTab(id),
+  methode: id => oeffne('methoden', id),
+  vorlage: id => oeffne('vorlagen', id),
+  zurueck: () => zurueck(),
+  info: () => oeffneOverlay('info'),
+  zu: () => schliesseOverlay(),
+  term: id => {
+    document.getElementById('term-titel').textContent = id;
+    document.getElementById('term-text').textContent = GLOSSAR[id] || '';
+    oeffneOverlay('term');
+  },
+  theme: id => {
+    try { if (id === 'auto') localStorage.removeItem('strategie_theme'); else localStorage.setItem('strategie_theme', id); } catch (e) {}
+    zeigeTheme(id);
+  },
+  hoch: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
+  'suche-leer': () => { S.suche = ''; const f = document.getElementById('suche'); f.value = ''; treffer(); f.focus(); },
+  'neu-kriterium': () => { nwa.kriterien.push({ id: neueId(), name: '', gewicht: 3 }); nwaNeu(); },
+  'neu-option': () => { nwa.optionen.push({ id: neueId(), name: '', werte: {} }); nwaNeu(); },
+  'weg-kriterium': async id => {
+    if (nwa.kriterien.length < 2) return;
+    if (!await frage('Dieses Kriterium und seine Punkte löschen?')) return;
+    nwa.kriterien = nwa.kriterien.filter(k => k.id !== id); nwaNeu();
+  },
+  'weg-option': async id => {
+    if (nwa.optionen.length < 2) return;
+    if (!await frage('Diese Option löschen?')) return;
+    nwa.optionen = nwa.optionen.filter(o => o.id !== id); nwaNeu();
+  },
+  'reset-swot': async () => { if (await frage('Alle Eingaben der SWOT-Vorlage löschen?')) { swot = {}; sichere('strategie_swot', swot); render(); } },
+  'reset-nwa': async () => { if (await frage('Alle Eingaben der Nutzwertanalyse löschen?')) { nwa = leereNwa(); nwaNeu(); } }
+};
+function nwaNeu() { sichere('strategie_nwa', nwa); const y = window.scrollY; render(); window.scrollTo(0, y); }
+
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('overlay') && e.target.id !== 'frage-overlay') { schliesseOverlay(); return; }
+  const el = e.target.closest('[data-act]');
+  if (el && AKTIONEN[el.dataset.act]) AKTIONEN[el.dataset.act](el.dataset.id);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.querySelector('#info-overlay.show, #term-overlay.show')) schliesseOverlay();
+});
+document.addEventListener('input', e => {
+  const t = e.target, d = t.dataset;
+  if (t.id === 'suche') { S.suche = t.value; treffer(); return; }
+  if (d.swot) { swot[d.swot] = t.value; sichere('strategie_swot', swot); return; }
+  if (t.id === 'nwa-frage') nwa.frage = t.value;
+  else if (d.kriterium) {
+    const i = nwa.kriterien.findIndex(k => k.id === d.kriterium);
+    nwa.kriterien[i].name = t.value;
+    document.querySelectorAll(`[data-kname="${d.kriterium}"]`).forEach(s => { s.textContent = kName(nwa.kriterien[i], i); });
+  }
+  else if (d.gewicht) nwa.kriterien.find(k => k.id === d.gewicht).gewicht = Number(t.value);
+  else if (d.wert) nwa.optionen.find(o => o.id === d.von).werte[d.wert] = Number(t.value);
+  else if (d.option) nwa.optionen.find(o => o.id === d.option).name = t.value;
+  else return;
+  sichere('strategie_nwa', nwa);
+  ergebnis();
+});
+
+window.addEventListener('scroll', () => {
+  document.getElementById('back-top').classList.toggle('vis', window.scrollY > 300);
+}, { passive: true });
+
+/* Wischen zwischen den Tabs */
+const mainEl = document.getElementById('main');
+let wisch = null;
+mainEl.addEventListener('touchstart', e => {
+  wisch = e.target.closest('input, textarea, select') ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY };
+}, { passive: true });
+mainEl.addEventListener('touchend', e => {
+  if (!wisch) return;
+  const dx = e.changedTouches[0].clientX - wisch.x, dy = e.changedTouches[0].clientY - wisch.y;
+  wisch = null;
+  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  const n = TABS.findIndex(t => t.id === S.tab) + (dx < 0 ? 1 : -1);
+  if (n >= 0 && n < TABS.length) wechsleTab(TABS[n].id);
+}, { passive: true });
+
+/* Ziehen zum Aktualisieren */
+const ptr = document.getElementById('ptr');
+let zugStart = null;
+document.addEventListener('touchstart', e => {
+  zugStart = window.scrollY === 0 && !e.target.closest('.overlay, input, textarea, select') ? e.touches[0].clientY : null;
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (zugStart !== null && e.touches[0].clientY - zugStart > 50) ptr.classList.add('show');
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  if (zugStart !== null && e.changedTouches[0].clientY - zugStart > 80) location.reload();
+  ptr.classList.remove('show');
+  zugStart = null;
+}, { passive: true });
+
+/* Start */
+document.getElementById('back-top').innerHTML = icon('hoch', 20);
+zeigeTheme(themeWahl());
+history.replaceState(stand(), '');
+render();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(e => console.warn('[sw]', e));
+}
+</script>
+</body>
+</html>
